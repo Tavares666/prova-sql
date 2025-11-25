@@ -1,0 +1,782 @@
+CREATE TABLE Autor (
+ IDautor SMALLINT AUTO_INCREMENT,
+ NomeAutor VARCHAR(50) NOT NULL,
+ SobrenomeAutor VARCHAR(60) NOT NULL,
+ CONSTRAINT pk_id_autor PRIMARY KEY(Idautor)
+ );
+ 
+CREATE TABLE Editora(
+IDEditora SMALLINT PRIMARY KEY AUTO_INCREMENT,
+NomeEditora VARCHAR(50) NOT NULL
+);
+CREATE TABLE Genero(
+IDGenero TINYINT PRIMARY KEY AUTO_INCREMENT,
+NomeGenero VARCHAR(25) NOT NULL
+);
+
+CREATE TABLE Livro(
+IDLivro  SMALLINT NOT NULL PRIMARY KEY AUTO_INCREMENT,
+NomeLivro VARCHAR(100) NOT NULL,
+ISBN13         CHAR(13) NOT NULL UNIQUE,
+Datapub DATE,
+Precolivro DECIMAL NOT NULL,
+NumeroPaginas SMALLINT NOT NULL,
+IdEditora SMALLINT NOT NULL,
+IDgenero TINYINT NOT NULL,
+CONSTRAINT fk_id_editora FOREIGN KEY (Ideditora)
+   REFERENCES Editora(IDEditora) ON DELETE CASCADE,
+CONSTRAINT fk_id_genero FOREIGN KEY (IDgenero)
+	REFERENCES Genero(IDgenero) ON DELETE CASCADE,
+CONSTRAINT verifica_preco CHECK (Precolivro >=0)
+) ENGINE=InnoDB AUTO_INCREMENT=100;
+
+CREATE TABLE LivroAutor(
+IDlivro SMALLINT NOT NULL,
+IDAutor SMALLINT NOT NULL,
+CONSTRAINT fk_id_livros FOREIGN KEY (IDLivro) REFERENCES Livro(IDLivro),
+CONSTRAINT fk_id_autores FOREIGN KEY (IDAutor) REFERENCES Autor(IDAutor),
+CONSTRAINT pk_id_livro PRIMARY KEY ( IDLivro,  IDAutor)
+);
+
+ALTER TABLE Livro
+  ADD COLUMN QuantidadeTotal SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  ADD COLUMN QuantidadeDisponivel SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  ADD CONSTRAINT chk_qtd_total CHECK (QuantidadeTotal >= 0),
+  ADD CONSTRAINT chk_qtd_disp  CHECK (QuantidadeDisponivel >= 0);
+  
+ALTER TABLE Livro
+ADD COLUMN Ano YEAR(4);
+
+INSERT INTO Genero ( NomeGenero)
+VALUES 
+('FICÇÃO CIENTÍFICA'),
+('ELETRÔNICA'), 
+('ROMANCE'),
+('FANTASIA'),
+('DARK ROMANCE'),
+('LITERATURA'),
+ ('FILOSOFIA'),
+ ('HUMOR'),
+ ('AVENTURA'),
+ ('QUADRINHOS'),
+ ('TERROR'),
+ ('AVENTURA'),
+ ('CLÁSSICO'),
+ ('DRAMA');
+ 
+ INSERT INTO Autor (NomeAutor, SobreNomeAutor)
+ VALUES
+('William', 'Shakespeare'),
+('Jane', 'Austen'),
+('Charles', 'Dickens'),
+('Virginia', 'Woolf'),
+('Franz', 'Kafka'),
+('Rebecca', 'Yarro'); 
+
+
+SELECT * FROM Autor;
+
+INSERT INTO editora ( NomeEditora)
+VALUES 
+('Companhia das Letras'),
+('Rocco'),
+('Record'),
+('Global Editora'),
+('L&PM Editores'),
+('Red Tower Books (Entangled)'),
+('Little, Brown / Piatkus'),
+('Vintage Books'),
+('Harvill Secker'),
+('HarperCollins');
+
+SELECT * FROM editora;
+
+-- (opcional) conferir antes
+SELECT * FROM Editora WHERE IdEditora > 10;
+
+-- apagar
+DELETE FROM Editora
+WHERE IdEditora > 10;
+ 
+ 
+
+SELECT * FROM autor;
+
+INSERT INTO livro (NomeLivro, ISBN13, DataPub, PrecoLivro, Numeropaginas, IDGenero, IDEditora)
+VALUES 
+-- Clarice Lispector — Rocco
+('A Hora da Estrela','9780000000001','1977-10-01',34.90,96,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Rocco')),
+
+-- Graciliano Ramos — Record
+('Vidas Secas','9780000000002','1938-01-01',39.90,176,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Record')),
+
+-- João Guimarães Rosa — Companhia das Letras
+('Grande Sertão: Veredas','9780000000003','1956-01-01',79.90,624,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras')),
+
+-- Jorge Amado — Companhia das Letras
+('Capitães da Areia','9780000000004','1937-01-01',49.90,280,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras')),
+
+-- Cecília Meireles — Global Editora
+('Romanceiro da Inconfidência','9780000000005','1953-01-01',44.90,412,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Global Editora')),
+
+-- Manuel Bandeira — Global Editora
+('Estrela da Manhã','9780000000006','1936-01-01',29.90,120,
+ (SELECT IdGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Global Editora')),
+
+-- Lygia Fagundes Telles — Companhia das Letras
+('As Meninas','9780000000007','1973-01-01',54.90,352,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras')),
+
+-- Monteiro Lobato — L&PM Editores
+('Reinações de Narizinho','9780000000008','1931-01-01',39.90,384,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='FANTASIA'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='L&PM Editores')),
+
+-- Rebecca Yarros — Red Tower Books (Entangled)
+('Fourth Wing','9780000000009','2023-05-02',99.90,528,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='FANTASIA'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Red Tower Books (Entangled)')),
+
+-- Rebecca Yarros — Little, Brown / Piatkus
+('Iron Flame','9780000000010','2023-11-07',109.90,624,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='FANTASIA'),
+ (SELECT IdEditora FROM Editora WHERE NomeEditora='Little, Brown / Piatkus')),
+
+-- Haruki Murakami — Vintage Books
+('Norwegian Wood','9780000000011','1987-09-04',74.90,296,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books')),
+
+-- Haruki Murakami — Harvill Secker
+('Kafka on the Shore','9780000000012','2002-09-12',89.90,512,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='ROMANCE'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Harvill Secker')),
+
+-- Gabriel García Márquez — Vintage Books
+('Cem Anos de Solidão','9780000000013','1967-05-30',79.90,432,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='FANTASIA'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books')),
+
+-- Agatha Christie — HarperCollins
+('Morte no Nilo','9780000000014','1937-11-01',39.90,288,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='misterio'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='HarperCollins')),
+
+-- George Orwell — L&PM Editores
+('1984','9780000000015','1949-06-08',44.90,336,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='FICÇÃO CIENTÍFICA'),
+ (SELECT IdEditora FROM Editora WHERE NomeEditora='L&PM Editores')),
+
+-- Franz Kafka — L&PM Editores
+('A Metamorfose','9780000000016','1915-10-01',24.90,128,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='CLÁSSICO'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='L&PM Editores')),
+
+-- William Shakespeare — Vintage Books
+('Hamlet','9780000000017','1603-01-01',29.90,240,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='CLÁSSICO'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books')),
+
+-- Jane Austen — HarperCollins
+('Orgulho e Preconceito','9780000000018','1813-01-28',39.90,416,
+ (SELECT  IDGenero FROM Genero WHERE NomeGenero='CLÁSSICO'),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='HarperCollins'));
+
+
+SELECT * FROM livro;
+
+-- (opcional) conferir antes
+SELECT * FROM genero WHERE IDGenero <29;
+
+-- apagar
+DELETE FROM genero
+WHERE IDGenero <14;
+
+ALTER TABLE Livro
+  MODIFY COLUMN PrecoLivro DECIMAL(10,2) NOT NULL;
+
+
+
+
+UPDATE Livro
+SET Edição = 1,
+    QuantidadeTotal = 10,
+    QuantidadeDisponivel = 10
+WHERE ISBN13 IN (
+  '9780000000001','9780000000002','9780000000003','9780000000004',
+  '9780000000005','9780000000006','9780000000007','9780000000008',
+  '9780000000009','9780000000010','9780000000011','9780000000012',
+  '9780000000013','9780000000014','9780000000015','9780000000016',
+  '9780000000017','9780000000018'
+);
+
+INSERT INTO Livro
+  (NomeLivro, ISBN13, DataPub, PrecoLivro, NumeroPaginas,
+   IDGenero, IDEditora, Edição, QuantidadeTotal, QuantidadeDisponivel)
+VALUES
+-- Clarice Lispector — Rocco
+('Laços de Família','9780000000019','1960-01-01',42.90,160,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Rocco'  ORDER BY IDEditora LIMIT 1),
+ 2, 12, 12),
+
+-- Graciliano Ramos — Record
+('São Bernardo','9780000000020','1934-01-01',38.90,208,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Record' ORDER BY IDEditora LIMIT 1),
+ 3, 10, 10),
+
+-- João Guimarães Rosa — Companhia das Letras
+('Primeiras Estórias','9780000000021','1962-01-01',59.90,224,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras' ORDER BY IDEditora LIMIT 1),
+ 2, 8, 8),
+
+-- Jorge Amado — Companhia das Letras
+('Dona Flor e Seus Dois Maridos','9780000000022','1966-01-01',69.90,560,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras' ORDER BY IDEditora LIMIT 1),
+ 4, 15, 15),
+
+-- Cecília Meireles — Global Editora
+('Viagem','9780000000023','1939-01-01',36.90,180,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Global Editora' ORDER BY IDEditora LIMIT 1),
+ 2, 6, 6),
+
+-- Manuel Bandeira — Global Editora
+('Libertinagem','9780000000024','1930-01-01',32.90,152,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Global Editora' ORDER BY IDEditora LIMIT 1),
+ 3, 7, 7),
+
+-- Lygia Fagundes Telles — Companhia das Letras
+('Ciranda de Pedra','9780000000025','1954-01-01',49.90,304,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Companhia das Letras' ORDER BY IDEditora LIMIT 1),
+ 2, 9, 9),
+
+-- Monteiro Lobato — L&PM Editores
+('O Saci','9780000000026','1921-01-01',29.90,176,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='FANTASIA' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='L&PM Editores' ORDER BY IDEditora LIMIT 1),
+ 6, 10, 10),
+
+-- Rebecca Yarros — Red Tower Books (Entangled)
+('Onyx Storm','9780000000027','2024-11-12',119.90,640,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='FANTASIA' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Red Tower Books (Entangled)' ORDER BY IDEditora LIMIT 1),
+ 1, 20, 20),
+
+-- Haruki Murakami — Vintage Books
+('1Q84 (Livro 1)','9780000000028','2009-05-29',89.90,448,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='ROMANCE' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books' ORDER BY IDEditora LIMIT 1),
+ 1, 12, 12),
+
+-- Gabriel García Márquez — Vintage Books
+('O Amor nos Tempos do Cólera','9780000000029','1985-03-05',84.90,496,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='FANTASIA' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books' ORDER BY IDEditora LIMIT 1),
+ 2, 12, 12),
+
+-- Agatha Christie — HarperCollins
+('Assassinato no Expresso do Oriente','9780000000030','1934-01-01',44.90,288,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='misterio' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='HarperCollins' ORDER BY IDEditora LIMIT 1),
+ 5, 18, 18),
+
+-- George Orwell — L&PM Editores
+('A Revolução dos Bichos','9780000000031','1945-08-17',39.90,152,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='FICÇÃO CIENTÍFICA' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='L&PM Editores' ORDER BY IDEditora LIMIT 1),
+ 4, 22, 22),
+
+-- Franz Kafka — L&PM Editores
+('O Processo','9780000000032','1925-04-26',34.90,256,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='CLÁSSICO' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='L&PM Editores' ORDER BY IDEditora LIMIT 1),
+ 3, 10, 10),
+
+-- William Shakespeare — Vintage Books
+('Romeo and Juliet','9780000000033','1597-01-01',29.90,224,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='CLÁSSICO' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='Vintage Books' ORDER BY IDEditora LIMIT 1),
+ 6, 8, 8),
+
+-- Jane Austen — HarperCollins
+('Emma','9780000000034','1815-12-23',39.90,512,
+ (SELECT IDGenero  FROM Genero  WHERE NomeGenero='CLÁSSICO' ORDER BY IDGenero  LIMIT 1),
+ (SELECT IDEditora FROM Editora WHERE NomeEditora='HarperCollins' ORDER BY IDEditora LIMIT 1),
+ 3, 10, 10);
+   
+   
+   INSERT INTO livroautor (IDLivro, IDAutor)
+   VALUES 
+   -- Relacionar livro ↔ autor existentes
+INSERT IGNORE INTO LivroAutor (IDLivro, IDAutor) VALUES
+(136, 1),  -- A Hora da Estrela → Clarice Lispector
+(137, 4),  -- Vidas Secas → Graciliano Ramos
+(''),
+(139, 2),  -- Capitães da Areia → Jorge Amado
+(140, 3),  -- Romanceiro da Inconfidência → Cecilia Meireles
+(''),
+(''),
+(143, 5),  -- Reinações de Narizinho → Monteiro Lobato
+(144, 11), -- Fourth Wing → Rebecca Yarros
+(145, 11), -- Iron Flame → Rebecca Yarros
+(''),
+(''),
+(''),
+(''),
+(''),
+(''),
+(152, 6),  -- Hamlet → William Shakespeare
+(153, 7),  -- Orgulho e Preconceito → Jane Austen
+(154, 1),  -- Laços de Família → Clarice Lispector
+(155, 4),  -- São Bernardo → Graciliano Ramos
+(''),
+(157, 2),  -- Dona Flor e Seus Dois Maridos → Jorge Amado
+(158, 3),  -- Viagem → Cecilia Meireles
+(''),
+(''),
+(161, 5),  -- O Saci → Monteiro Lobato
+(162, 11), -- Onyx Storm → Rebecca Yarros
+(''),
+(''),
+(''),
+(''),
+(167, 10), -- O Processo → Franz Kafka
+(168, 6),  -- Romeo and Juliet → William Shakespeare
+(169, 7);  -- Emma → Jane Austen
+
+   
+   INSERT IGNORE INTO Autor (NomeAutor, SobrenomeAutor) VALUES
+('João','Guimarães Rosa'),
+('Manuel','Bandeira'),
+('Lygia','Fagundes Telles'),
+('Haruki','Murakami'),
+('Gabriel','García Márquez'),
+('Agatha','Christie'),
+('George','Orwell');
+
+INSERT IGNORE INTO LivroAutor (IDLivro, IDAutor) VALUES
+(136, (SELECT IDAutor FROM Autor WHERE NomeAutor='Clarice'  AND SobrenomeAutor='Lispector'        LIMIT 1)),
+(137, (SELECT IDAutor FROM Autor WHERE NomeAutor='Graciliano' AND SobrenomeAutor='Ramos'          LIMIT 1)),
+(138, (SELECT IDAutor FROM Autor WHERE NomeAutor='João'      AND SobrenomeAutor='Guimarães Rosa'  LIMIT 1)),
+(139, (SELECT IDAutor FROM Autor WHERE NomeAutor='Jorge'     AND SobrenomeAutor='Amado'           LIMIT 1)),
+(140, (SELECT IDAutor FROM Autor WHERE NomeAutor='Cecilia'   AND SobrenomeAutor='Meireles'        LIMIT 1)),
+(141, (SELECT IDAutor FROM Autor WHERE NomeAutor='Manuel'    AND SobrenomeAutor='Bandeira'        LIMIT 1)),
+(142, (SELECT IDAutor FROM Autor WHERE NomeAutor='Lygia'     AND SobrenomeAutor='Fagundes Telles' LIMIT 1)),
+(143, (SELECT IDAutor FROM Autor WHERE NomeAutor='Monteiro'  AND SobrenomeAutor='Lobato'          LIMIT 1)),
+(144, (SELECT IDAutor FROM Autor WHERE NomeAutor='Rebecca'   AND (SobrenomeAutor='Yarro' OR SobrenomeAutor='Yarros') LIMIT 1)),
+(145, (SELECT IDAutor FROM Autor WHERE NomeAutor='Rebecca'   AND (SobrenomeAutor='Yarro' OR SobrenomeAutor='Yarros') LIMIT 1)),
+(146, (SELECT IDAutor FROM Autor WHERE NomeAutor='Haruki'    AND SobrenomeAutor='Murakami'        LIMIT 1)),
+(147, (SELECT IDAutor FROM Autor WHERE NomeAutor='Haruki'    AND SobrenomeAutor='Murakami'        LIMIT 1)),
+(148, (SELECT IDAutor FROM Autor WHERE NomeAutor='Gabriel'   AND SobrenomeAutor='García Márquez'  LIMIT 1)),
+(149, (SELECT IDAutor FROM Autor WHERE NomeAutor='Agatha'    AND SobrenomeAutor='Christie'        LIMIT 1)),
+(150, (SELECT IDAutor FROM Autor WHERE NomeAutor='George'    AND SobrenomeAutor='Orwell'          LIMIT 1)),
+(151, (SELECT IDAutor FROM Autor WHERE NomeAutor='Franz'     AND SobrenomeAutor='Kafka'           LIMIT 1)),
+(152, (SELECT IDAutor FROM Autor WHERE NomeAutor='William'   AND SobrenomeAutor='Shakespeare'     LIMIT 1)),
+(153, (SELECT IDAutor FROM Autor WHERE NomeAutor='Jane'      AND SobrenomeAutor='Austen'          LIMIT 1)),
+(154, (SELECT IDAutor FROM Autor WHERE NomeAutor='Clarice'   AND SobrenomeAutor='Lispector'       LIMIT 1)),
+(155, (SELECT IDAutor FROM Autor WHERE NomeAutor='Graciliano'AND SobrenomeAutor='Ramos'           LIMIT 1)),
+(156, (SELECT IDAutor FROM Autor WHERE NomeAutor='João'      AND SobrenomeAutor='Guimarães Rosa'  LIMIT 1)),
+(157, (SELECT IDAutor FROM Autor WHERE NomeAutor='Jorge'     AND SobrenomeAutor='Amado'           LIMIT 1)),
+(158, (SELECT IDAutor FROM Autor WHERE NomeAutor='Cecilia'   AND SobrenomeAutor='Meireles'        LIMIT 1)),
+(159, (SELECT IDAutor FROM Autor WHERE NomeAutor='Manuel'    AND SobrenomeAutor='Bandeira'        LIMIT 1)),
+(160, (SELECT IDAutor FROM Autor WHERE NomeAutor='Lygia'     AND SobrenomeAutor='Fagundes Telles' LIMIT 1)),
+(161, (SELECT IDAutor FROM Autor WHERE NomeAutor='Monteiro'  AND SobrenomeAutor='Lobato'          LIMIT 1)),
+(162, (SELECT IDAutor FROM Autor WHERE NomeAutor='Rebecca'   AND (SobrenomeAutor='Yarro' OR SobrenomeAutor='Yarros') LIMIT 1)),
+(163, (SELECT IDAutor FROM Autor WHERE NomeAutor='Haruki'    AND SobrenomeAutor='Murakami'        LIMIT 1)),
+(164, (SELECT IDAutor FROM Autor WHERE NomeAutor='Gabriel'   AND SobrenomeAutor='García Márquez'  LIMIT 1)),
+(165, (SELECT IDAutor FROM Autor WHERE NomeAutor='Agatha'    AND SobrenomeAutor='Christie'        LIMIT 1)),
+(166, (SELECT IDAutor FROM Autor WHERE NomeAutor='George'    AND SobrenomeAutor='Orwell'          LIMIT 1)),
+(167, (SELECT IDAutor FROM Autor WHERE NomeAutor='Franz'     AND SobrenomeAutor='Kafka'           LIMIT 1)),
+(168, (SELECT IDAutor FROM Autor WHERE NomeAutor='William'   AND SobrenomeAutor='Shakespeare'     LIMIT 1)),
+(169, (SELECT IDAutor FROM Autor WHERE NomeAutor='Jane'      AND SobrenomeAutor='Austen'          LIMIT 1));
+
+SELECT l.IDLivro, a.IDAutor
+FROM Livro l
+JOIN LivroAutor la ON la.IDLivro = l.IDLivro
+JOIN Autor a       ON a.IDAutor = la.IDAutor
+WHERE l.IDLivro BETWEEN 136 AND 169
+ORDER BY l.IDLivro;
+
+ SELECT NomeLivro FROM Livro;
+ 
+ SELECT  distinct IdEditora
+ FROM livro;
+ -- Sistema de Gerenciamento de Biblioteca
+-- Scripts SQL completos para criação do banco de dados 'biblioteca'
+
+-- =====================================================
+-- 1. CRIAÇÃO DO BANCO DE DADOS
+-- =====================================================
+
+CREATE DATABASE blioteca;
+USE blioteca;
+
+-- =====================================================
+-- 2. CRIAÇÃO DAS TABELAS
+-- =====================================================
+
+-- Tabela de Livros
+CREATE TABLE LIVRO (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    TITULO VARCHAR(255) NOT NULL,
+    AUTOR VARCHAR(255) NOT NULL,
+    EDITORA VARCHAR(255),
+    GENERO VARCHAR(100),
+    ANO INT,
+    ISBN VARCHAR(20) UNIQUE,
+    QUANTIDADE_DISPONIVEL INT DEFAULT 0
+);
+
+-- Tabela de Usuários
+CREATE TABLE  USUARIO (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    NOME VARCHAR(255) NOT NULL,
+    EMAIL VARCHAR(255) UNIQUE NOT NULL,
+    CPF VARCHAR(14) UNIQUE NOT NULL,
+    TELEFONE VARCHAR(20)
+);
+
+-- Tabela de Funcionários
+CREATE TABLE FUNCIONARIO (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    NOME VARCHAR(255) NOT NULL,
+    CARGO VARCHAR(100) NOT NULL,
+    LOGIN VARCHAR(50) UNIQUE NOT NULL,
+    SENHA VARCHAR(255) NOT NULL
+);
+
+-- Tabela de Empréstimos
+CREATE TABLE  EMPRESTIMO (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    ID_LIVRO INT NOT NULL,
+    ID_USUARIO INT NOT NULL,
+    ID_FUNCIONARIO INT NOT NULL,
+    DATA_EMPRESTIMO DATE NOT NULL,
+    DATA_DEVOLUCAO DATE,
+    STATUS ENUM('PENDENTE', 'DEVOLVIDO', 'VENCIDO') DEFAULT 'PENDENTE',
+    FOREIGN KEY (ID_LIVRO) REFERENCES LIVRO(ID),
+    FOREIGN KEY (ID_USUARIO) REFERENCES USUARIO(ID),
+    FOREIGN KEY (ID_FUNCIONARIO) REFERENCES FUNCIONARIO(ID)
+);
+
+-- Tabela de Auditoria
+CREATE TABLE AUDITORIA (
+    ID INT PRIMARY KEY AUTO_INCREMENT,
+    TABELA VARCHAR(50) NOT NULL,
+    OPERACAO VARCHAR(10) NOT NULL,
+    ID_REGISTRO INT NOT NULL,
+    ID_FUNCIONARIO INT,
+    DATA_HORA DATETIME DEFAULT CURRENT_TIMESTAMP,
+    DETALHES TEXT,
+    FOREIGN KEY (ID_FUNCIONARIO) REFERENCES FUNCIONARIO(ID)
+);
+
+-- =====================================================
+-- 3. INSERÇÃO DE DADOS DE EXEMPLO
+-- =====================================================
+
+-- Funcionários (devem ser inseridos primeiro)
+INSERT INTO FUNCIONARIO (NOME, CARGO, LOGIN, SENHA) VALUES
+('João Silva', 'Bibliotecário Chefe', 'joao.admin', MD5('admin123')),
+('Maria Santos', 'Bibliotecária', 'maria.bib', MD5('bib123')),
+('Carlos Oliveira', 'Atendente', 'carlos.at', MD5('at123'));
+
+-- Livros
+INSERT INTO LIVRO (TITULO, AUTOR, EDITORA, GENERO, ANO, ISBN, QUANTIDADE_DISPONIVEL) VALUES
+('Dom Casmurro', 'Machado de Assis', 'Editora Globo', 'Romance', 1899, '978-85-250-0500-0', 5),
+('1984', 'George Orwell', 'Companhia das Letras', 'Distopia', 1949, '978-85-359-0277-4', 3),
+('O Senhor dos Anéis', 'J.R.R. Tolkien', 'Martins Fontes', 'Fantasia', 1954, '978-85-336-0155-6', 2),
+('Harry Potter e a Pedra Filosofal', 'J.K. Rowling', 'Rocco', 'Fantasia', 1997, '978-85-325-0010-0', 4),
+('A Revolução dos Bichos', 'George Orwell', 'Companhia das Letras', 'Sátira', 1945, '978-85-359-0225-5', 3),
+('Cem Anos de Solidão', 'Gabriel García Márquez', 'Record', 'Realismo Mágico', 1967, '978-85-01-00001-0', 2),
+('O Pequeno Príncipe', 'Antoine de Saint-Exupéry', 'Agir', 'Infantil', 1943, '978-85-220-0001-0', 6),
+('Orgulho e Preconceito', 'Jane Austen', 'Penguin Classics', 'Romance', 1813, '978-0-14-143951-8', 3),
+('Crime e Castigo', 'Fiódor Dostoiévski', '34', 'Romance', 1866, '978-85-7326-254-0', 2),
+('A Metamorfose', 'Franz Kafka', 'Companhia das Letras', 'Ficção', 1915, '978-85-359-0262-0', 4);
+
+-- Usuários
+INSERT INTO USUARIO (NOME, EMAIL, CPF, TELEFONE) VALUES
+('Ana Paula Rodrigues', 'ana.rodrigues@email.com', '123.456.789-00', '(11) 99999-0001'),
+('Bruno Costa Silva', 'bruno.costa@email.com', '234.567.890-11', '(11) 99999-0002'),
+('Carla Mendes', 'carla.mendes@email.com', '345.678.901-22', '(11) 99999-0003'),
+('Diego Fernandes', 'diego.fernandes@email.com', '456.789.012-33', '(11) 99999-0004'),
+('Elena Santos', 'elena.santos@email.com', '567.890.123-44', '(11) 99999-0005'),
+('Fernando Oliveira', 'fernando.oliveira@email.com', '678.901.234-55', '(11) 99999-0006'),
+('Gabriela Lima', 'gabriela.lima@email.com', '789.012.345-66', '(11) 99999-0007'),
+('Henrique Alves', 'henrique.alves@email.com', '890.123.456-77', '(11) 99999-0008'),
+('Isabela Pereira', 'isabela.pereira@email.com', '901.234.567-88', '(11) 99999-0009'),
+('João Carlos', 'joao.carlos@email.com', '012.345.678-99', '(11) 99999-0010');
+
+-- Empréstimos
+INSERT INTO EMPRESTIMO (ID_LIVRO, ID_USUARIO, ID_FUNCIONARIO, DATA_EMPRESTIMO, DATA_DEVOLUCAO, STATUS) VALUES
+(1, 1, 1, '2024-11-01', '2024-11-15', 'DEVOLVIDO'),
+(2, 2, 1, '2024-11-02', '2024-11-16', 'PENDENTE'),
+(3, 3, 2, '2024-11-03', '2024-11-17', 'VENCIDO'),
+(4, 4, 2, '2024-11-04', '2024-11-18', 'PENDENTE'),
+(5, 5, 1, '2024-11-05', '2024-11-19', 'DEVOLVIDO'),
+(6, 6, 2, '2024-11-06', '2024-11-20', 'PENDENTE'),
+(7, 7, 1, '2024-11-07', '2024-11-21', 'PENDENTE'),
+(8, 8, 2, '2024-11-08', '2024-11-22', 'DEVOLVIDO'),
+(9, 9, 1, '2024-10-15', '2024-10-29', 'VENCIDO'),
+(10, 10, 2, '2024-11-09', '2024-11-23', 'PENDENTE');
+
+-- =====================================================
+-- 4. VIEWS
+-- =====================================================
+
+-- View: Livros disponíveis para empréstimo
+CREATE OR REPLACE VIEW LIVROS_DISPONIVEIS AS
+SELECT
+
+    TITULO,
+    AUTOR,
+    EDITORA,
+    GENERO,
+    ANO,
+    ISBN,
+    QUANTIDADE_DISPONIVEL
+FROM LIVRO
+WHERE QUANTIDADE_DISPONIVEL > 0
+ORDER BY TITULO;
+
+-- View: Histórico de empréstimos por usuário
+CREATE OR REPLACE VIEW HISTORICO_EMPRESTIMOS_USUARIO AS
+SELECT
+    E.ID AS ID_EMPRESTIMO,
+    L.TITULO AS TITULO_LIVRO,
+    L.AUTOR AS AUTOR_LIVRO,
+    U.NOME AS NOME_USUARIO,
+    U.EMAIL AS EMAIL_USUARIO,
+    F.NOME AS FUNCIONARIO_REGISTROU,
+    E.DATA_EMPRESTIMO,
+    E.DATA_DEVOLUCAO,
+    E.STATUS
+FROM EMPRESTIMO E
+JOIN LIVRO L ON E.ID_LIVRO = L.ID
+JOIN USUARIO U ON E.ID_USUARIO = U.ID
+JOIN FUNCIONARIO F ON E.ID_FUNCIONARIO = F.ID
+ORDER BY U.NOME, E.DATA_EMPRESTIMO DESC;
+
+-- View: Empréstimos vencidos
+CREATE OR REPLACE VIEW EMPRESTIMOS_VENCIDOS AS
+SELECT
+    E.ID AS ID_EMPRESTIMO,
+    L.TITULO AS TITULO_LIVRO,
+    L.AUTOR AS AUTOR_LIVRO,
+    U.NOME AS NOME_USUARIO,
+    U.EMAIL AS EMAIL_USUARIO,
+    U.TELEFONE,
+    E.DATA_EMPRESTIMO,
+    E.DATA_DEVOLUCAO,
+    DATEDIFF(CURDATE(), E.DATA_DEVOLUCAO) AS DIAS_ATRASO,
+    E.STATUS
+FROM EMPRESTIMO E
+JOIN LIVRO L ON E.ID_LIVRO = L.ID
+JOIN USUARIO U ON E.ID_USUARIO = U.ID
+WHERE E.STATUS = 'PENDENTE'
+AND E.DATA_DEVOLUCAO < CURDATE()
+ORDER BY E.DATA_DEVOLUCAO;
+
+-- =====================================================
+-- 5. STORED PROCEDURES
+-- =====================================================
+
+-- Procedure: Registrar Empréstimo
+DELIMITER //
+CREATE PROCEDURE RegistrarEmprestimo(
+    IN p_id_livro INT,
+    IN p_id_usuario INT,
+    IN p_id_funcionario INT
+)
+BEGIN
+    DECLARE v_qtd_disponivel INT;
+    DECLARE v_data_devolucao DATE;
+
+    -- Verificar se o livro está disponível
+    SELECT QUANTIDADE_DISPONIVEL INTO v_qtd_disponivel
+    FROM LIVRO
+    WHERE ID = p_id_livro;
+
+    IF v_qtd_disponivel > 0 THEN
+        -- Calcular data de devolução (14 dias)
+        SET v_data_devolucao = DATE_ADD(CURDATE(), INTERVAL 14 DAY);
+
+        -- Inserir empréstimo
+        INSERT INTO EMPRESTIMO (ID_LIVRO, ID_USUARIO, ID_FUNCIONARIO, DATA_EMPRESTIMO, DATA_DEVOLUCAO, STATUS)
+        VALUES (p_id_livro, p_id_usuario, p_id_funcionario, CURDATE(), v_data_devolucao, 'PENDENTE');
+
+        -- Atualizar quantidade disponível
+        UPDATE LIVRO
+        SET QUANTIDADE_DISPONIVEL = QUANTIDADE_DISPONIVEL - 1
+        WHERE ID = p_id_livro;
+
+        SELECT 'Empréstimo registrado com sucesso!' AS MENSAGEM;
+    ELSE
+        SELECT 'Livro não disponível para empréstimo!' AS MENSAGEM;
+    END IF;
+END //
+DELIMITER ;
+
+-- Procedure: Registrar Devolução
+DELIMITER //
+CREATE PROCEDURE RegistrarDevolucao(
+    IN p_id_livro INT,
+    IN p_id_usuario INT,
+    IN p_id_funcionario INT
+)
+BEGIN
+    DECLARE v_id_emprestimo INT;
+    DECLARE v_status_atual VARCHAR(20);
+
+    -- Encontrar empréstimo pendente
+    SELECT ID, STATUS INTO v_id_emprestimo, v_status_atual
+    FROM EMPRESTIMO
+    WHERE ID_LIVRO = p_id_livro
+    AND ID_USUARIO = p_id_usuario
+    AND STATUS = 'PENDENTE'
+    ORDER BY DATA_EMPRESTIMO DESC
+    LIMIT 1;
+
+    IF v_id_emprestimo IS NOT NULL THEN
+        -- Atualizar empréstimo para devolvido
+        UPDATE EMPRESTIMO
+        SET STATUS = 'DEVOLVIDO',
+            DATA_DEVOLUCAO = CURDATE()
+        WHERE ID = v_id_emprestimo;
+
+        -- Atualizar quantidade disponível
+        UPDATE LIVRO
+        SET QUANTIDADE_DISPONIVEL = QUANTIDADE_DISPONIVEL + 1
+        WHERE ID = p_id_livro;
+
+        SELECT 'Devolução registrada com sucesso!' AS MENSAGEM;
+    ELSE
+        SELECT 'Empréstimo pendente não encontrado!' AS MENSAGEM;
+    END IF;
+END //
+DELIMITER ;
+
+-- =====================================================
+-- 6. TRIGGERS PARA AUDITORIA
+-- =====================================================
+
+-- Trigger para auditoria de empréstimos (INSERT)
+DELIMITER //
+CREATE TRIGGER trg_emprestimo_insert_auditoria
+AFTER INSERT ON EMPRESTIMO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'EMPRESTIMO',
+        'INSERT',
+        NEW.ID,
+        NEW.ID_FUNCIONARIO,
+        CONCAT('Empréstimo registrado: Livro ID ', NEW.ID_LIVRO, ' para Usuário ID ', NEW.ID_USUARIO)
+    );
+END //
+DELIMITER ;
+
+-- Trigger para auditoria de empréstimos (UPDATE)
+DELIMITER //
+CREATE TRIGGER trg_emprestimo_update_auditoria
+AFTER UPDATE ON EMPRESTIMO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'EMPRESTIMO',
+        'UPDATE',
+        NEW.ID,
+        NULL, -- Pode ser adicionado posteriormente se necessário
+        CONCAT('Empréstimo atualizado: Status mudou de ', OLD.STATUS, ' para ', NEW.STATUS)
+    );
+END //
+DELIMITER ;
+
+-- Trigger para auditoria de empréstimos (DELETE)
+DELIMITER //
+CREATE TRIGGER trg_emprestimo_delete_auditoria
+AFTER DELETE ON EMPRESTIMO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'EMPRESTIMO',
+        'DELETE',
+        OLD.ID,
+        NULL, -- Pode ser adicionado posteriormente se necessário
+        CONCAT('Empréstimo removido: Livro ID ', OLD.ID_LIVRO, ' de Usuário ID ', OLD.ID_USUARIO)
+    );
+END //
+DELIMITER ;
+
+-- Trigger para auditoria de livros (INSERT)
+DELIMITER //
+CREATE TRIGGER trg_livro_insert_auditoria
+AFTER INSERT ON LIVRO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'LIVRO',
+        'INSERT',
+        NEW.ID,
+        NULL,
+        CONCAT('Livro cadastrado: ', NEW.TITULO, ' - ', NEW.AUTOR)
+    );
+END //
+DELIMITER ;
+
+-- Trigger para auditoria de livros (UPDATE)
+DELIMITER //
+CREATE TRIGGER trg_livro_update_auditoria
+AFTER UPDATE ON LIVRO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'LIVRO',
+        'UPDATE',
+        NEW.ID,
+        NULL,
+        CONCAT('Livro atualizado: ', NEW.TITULO, ' - Quantidade mudou de ', OLD.QUANTIDADE_DISPONIVEL, ' para ', NEW.QUANTIDADE_DISPONIVEL)
+    );
+END //
+DELIMITER ;
+
+-- Trigger para auditoria de usuários (INSERT)
+DELIMITER //
+CREATE TRIGGER trg_usuario_insert_auditoria
+AFTER INSERT ON USUARIO
+FOR EACH ROW
+BEGIN
+    INSERT INTO AUDITORIA (TABELA, OPERACAO, ID_REGISTRO, ID_FUNCIONARIO, DETALHES)
+    VALUES (
+        'USUARIO',
+        'INSERT',
+        NEW.ID,
+        NULL,
+        CONCAT('Usuário cadastrado: ', NEW.NOME, ' - ', NEW.EMAIL)
+    );
+END //
+DELIMITER ;
+SELECT 'Banco de dados criado com sucesso!' AS STATUS;
