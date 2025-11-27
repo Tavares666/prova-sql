@@ -36,6 +36,7 @@ com\exemplo\ui\BibliotecaUI.class
 br\com\JAVA_TESTE2\SwingMain.class
 com\exemplo\ui\swing\CadastroFuncionarioDialog.class
 com\exemplo\service\Service.class
+com\exemplo\util\DatabaseSetupRunner.class
 com\exemplo\service\BibliotecaService.class
 com\exemplo\ui\swing\BibliotecaFrame.class
 com\exemplo\ui\swing\CadastroUsuarioDialog.class

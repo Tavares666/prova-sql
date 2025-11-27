@@ -137,7 +137,7 @@ public class PortalUsuarioUI {
                         formatarData(resumo.dataPrevistaDevolucao()),
                         resumo.status(),
                         resumo.diasAtraso(),
-                        resumo.valorMulta());
+                        resumo.valorMulta().doubleValue());
             }
 
             BigDecimal totalMultas = portalService.calcularTotalMultas(resumos);
@@ -163,12 +163,12 @@ public class PortalUsuarioUI {
                 System.out.printf("%-40.40s %-12s R$ %-8.2f %-10s%n",
                         compra.tituloLivro(),
                         formatarData(compra.dataCompra()),
-                        compra.valor(),
+                        compra.valor().doubleValue(),
                         compra.status());
                 total = total.add(compra.valor());
             }
 
-            System.out.println("\nTotal investido em compras: R$ " + total);
+            System.out.printf("\nTotal investido em compras: R$ %.2f%n", total.doubleValue());
         }
         Util.pausar();
     }

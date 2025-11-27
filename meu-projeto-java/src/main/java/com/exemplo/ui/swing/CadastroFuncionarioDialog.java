@@ -80,12 +80,21 @@ class CadastroFuncionarioDialog extends JDialog {
         
         boolean ok;
         if (funcionarioEdicao == null) {
-            ok = service.cadastrarFuncionario(
-                    nomeField.getText(),
-                    cargoField.getText(),
-                    loginField.getText(),
-                    senha
-            );
+            if (service.isUsuarioLogado()) {
+                ok = service.cadastrarFuncionario(
+                        nomeField.getText(),
+                        cargoField.getText(),
+                        loginField.getText(),
+                        senha
+                );
+            } else {
+                ok = service.autoCadastroFuncionario(
+                        nomeField.getText(),
+                        cargoField.getText(),
+                        loginField.getText(),
+                        senha
+                );
+            }
         } else {
             ok = service.atualizarFuncionario(
                     funcionarioEdicao.getId(),

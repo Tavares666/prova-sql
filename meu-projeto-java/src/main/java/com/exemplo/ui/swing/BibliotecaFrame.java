@@ -1,6 +1,7 @@
 package com.exemplo.ui.swing;
 
 import com.exemplo.model.Funcionario;
+import com.exemplo.model.Usuario;
 import com.exemplo.service.BibliotecaService;
 
 import javax.swing.*;
@@ -63,8 +64,24 @@ public class BibliotecaFrame extends JFrame {
         title.setFont(title.getFont().deriveFont(Font.BOLD, 22f));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        // Informações do usuário logado (funcionário OU leitor)
         Funcionario funcionario = service.getFuncionarioLogado();
-        JLabel subtitle = new JLabel("<html><b>" + funcionario.getNome() + "</b><br/>" + funcionario.getCargo() + "</html>");
+        Usuario cliente = service.getClienteLogado();
+
+        String linha1;
+        String linha2;
+        if (funcionario != null) {
+            linha1 = funcionario.getNome();
+            linha2 = funcionario.getCargo();
+        } else if (cliente != null) {
+            linha1 = cliente.getNome();
+            linha2 = "Usuário";
+        } else {
+            linha1 = "Não autenticado";
+            linha2 = "";
+        }
+
+        JLabel subtitle = new JLabel("<html><b>" + linha1 + "</b><br/>" + linha2 + "</html>");
         subtitle.setForeground(new Color(197, 202, 233));
         subtitle.setAlignmentX(Component.CENTER_ALIGNMENT);
         subtitle.setBorder(BorderFactory.createEmptyBorder(8, 0, 24, 0));
@@ -76,6 +93,13 @@ public class BibliotecaFrame extends JFrame {
         JButton funcionariosButton = buildNavButton("Funcionários", "funcionarios");
         JButton consultasButton = buildNavButton("Consultas", "consultas");
         JButton auditoriaButton = buildNavButton("Auditoria", "auditoria");
+
+        // Se não for funcionário, desabilita seções administrativas
+        boolean isFuncionarioLogado = service.getFuncionarioLogado() != null;
+        if (!isFuncionarioLogado) {
+            funcionariosButton.setEnabled(false);
+            auditoriaButton.setEnabled(false);
+        }
 
         sidebar.add(title);
         sidebar.add(subtitle);

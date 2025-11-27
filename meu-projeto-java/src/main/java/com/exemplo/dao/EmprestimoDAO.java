@@ -12,7 +12,7 @@ import java.util.Map;
 public class EmprestimoDAO {
 
     // CREATE - Inserir novo empréstimo usando procedure
-    public String registrarEmprestimo(int idLivro, int idUsuario, int idFuncionario) throws SQLException {
+    public String registrarEmprestimo(int  idLivro, int idUsuario, int idFuncionario) throws SQLException {
         String sql = "{CALL RegistrarEmprestimo(?, ?, ?)}";
 
         try (Connection conn = DatabaseConnection.getConnection();

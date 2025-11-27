@@ -1,12 +1,13 @@
 -- Active: 1761601596637@@127.0.0.1@3306@blioteca
 -- Sistema de Gerenciamento de Biblioteca
 -- Scripts SQL completos para criação do banco de dados 'biblioteca'
+--DROP DATABASE IF EXISTS blioteca;
 
 -- =====================================================
 -- 1. CRIAÇÃO DO BANCO DE DADOS
 -- =====================================================
 
-CREATE DATABASE IF NOT EXISTS blioteca;
+--CREATE DATABASE IF NOT EXISTS blioteca;
 USE blioteca;
 
 -- =====================================================

@@ -4,6 +4,8 @@ echo   SISTEMA DE GERENCIAMENTO DE BIBLIOTECA
 echo ========================================
 echo.
 
+cd /d "%~dp0"
+
 echo Compilando o projeto...
 call mvn clean compile
 

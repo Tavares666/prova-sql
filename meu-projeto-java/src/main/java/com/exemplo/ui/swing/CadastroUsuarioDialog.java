@@ -11,6 +11,7 @@ class CadastroUsuarioDialog extends JDialog {
     private final JTextField emailField = new JTextField(25);
     private final JTextField cpfField = new JTextField(18);
     private final JTextField telefoneField = new JTextField(18);
+    private final JPasswordField senhaField = new JPasswordField(15);
     private boolean saved;
     private Usuario usuarioEdicao;
 
@@ -42,6 +43,11 @@ class CadastroUsuarioDialog extends JDialog {
         addField(form, gbc, "Email", emailField);
         addField(form, gbc, "CPF (000.000.000-00)", cpfField);
         addField(form, gbc, "Telefone", telefoneField);
+        
+        // Só mostra senha se for novo usuário
+        if (usuarioEdicao == null) {
+            addField(form, gbc, "Senha", senhaField);
+        }
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         JButton cancelar = new JButton("Cancelar");
@@ -78,12 +84,15 @@ class CadastroUsuarioDialog extends JDialog {
 
     private void salvar(BibliotecaService service) {
         boolean ok;
+        String senha = String.valueOf(senhaField.getPassword());
+
         if (usuarioEdicao == null) {
             ok = service.cadastrarUsuario(
                     nomeField.getText(),
                     emailField.getText(),
                     cpfField.getText(),
-                    telefoneField.getText()
+                    telefoneField.getText(),
+                    senha
             );
         } else {
             ok = service.atualizarUsuario(

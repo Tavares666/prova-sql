@@ -19,6 +19,8 @@ public class BibliotecaService {
 
     // Funcionário logado atualmente
     private Funcionario funcionarioLogado;
+    // Usuário (Cliente) logado atualmente
+    private Usuario clienteLogado;
 
     public BibliotecaService() {
         this.livroDAO = new LivroDAO();
@@ -38,6 +40,7 @@ public class BibliotecaService {
             Funcionario funcionario = funcionarioDAO.autenticar(login, senha);
             if (funcionario != null) {
                 this.funcionarioLogado = funcionario;
+                this.clienteLogado = null;
                 return true;
             }
         } catch (SQLException e) {
@@ -46,16 +49,39 @@ public class BibliotecaService {
         return false;
     }
 
+    public boolean fazerLoginCliente(String loginOuEmail, String senha) {
+        try {
+            Usuario usuario = usuarioDAO.autenticar(loginOuEmail, senha);
+            if (usuario != null) {
+                this.clienteLogado = usuario;
+                this.funcionarioLogado = null;
+                return true;
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao fazer login de cliente: " + e.getMessage());
+        }
+        return false;
+    }
+
     public void fazerLogout() {
         this.funcionarioLogado = null;
+        this.clienteLogado = null;
     }
 
     public Funcionario getFuncionarioLogado() {
         return funcionarioLogado;
     }
 
+    public Usuario getClienteLogado() {
+        return clienteLogado;
+    }
+
     public boolean isUsuarioLogado() {
         return funcionarioLogado != null;
+    }
+    
+    public boolean isClienteLogado() {
+        return clienteLogado != null;
     }
 
     // ==========================================
@@ -228,9 +254,20 @@ public class BibliotecaService {
     // ==========================================
 
     public boolean cadastrarUsuario(String nome, String email, String cpf, String telefone) {
-        if (!isUsuarioLogado()) {
-            System.out.println("Erro: Usuário não está logado.");
-            return false;
+        return cadastrarUsuario(nome, email, cpf, telefone, null);
+    }
+
+    public boolean cadastrarUsuario(String nome, String email, String cpf, String telefone, String senha) {
+        // Verifica login APENAS se for cadastro interno (senha null ou via painel admin)
+        // Se senha for fornecida (auto-cadastro), permitimos sem login de funcionário?
+        // O requisito é "alterar entre Usuario e funcionario". Se o usuário está se cadastrando na tela de login,
+        // ele NÃO está logado.
+        // Então: Se senha != null (auto-cadastro), pulamos a verificação de isUsuarioLogado
+        // OU criamos um método autoCadastroUsuario.
+        
+        if (senha == null && !isUsuarioLogado()) {
+             System.out.println("Erro: Usuário não está logado.");
+             return false;
         }
 
         try {
@@ -272,6 +309,9 @@ public class BibliotecaService {
 
             // Criar e salvar usuário
             Usuario usuario = new Usuario(nome, email, cpf, telefone);
+            if (senha != null && !senha.isBlank()) {
+                usuario.setSenhaHash(HashUtil.md5(senha));
+            }
             return usuarioDAO.inserir(usuario);
 
         } catch (SQLException e) {
@@ -408,7 +448,14 @@ public class BibliotecaService {
             System.out.println("Erro: Usuário não está logado.");
             return false;
         }
+        return cadastrarFuncionarioInternal(nome, cargo, login, senha);
+    }
 
+    public boolean autoCadastroFuncionario(String nome, String cargo, String login, String senha) {
+        return cadastrarFuncionarioInternal(nome, cargo, login, senha);
+    }
+
+    private boolean cadastrarFuncionarioInternal(String nome, String cargo, String login, String senha) {
         try {
             if (nome == null || nome.trim().isEmpty()) {
                 System.out.println("Erro: Nome é obrigatório.");

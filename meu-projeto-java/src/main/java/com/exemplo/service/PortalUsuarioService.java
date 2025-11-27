@@ -95,9 +95,7 @@ public class PortalUsuarioService {
                 String titulo = livro != null ? livro.getTitulo() : "Livro #" + emprestimo.getIdLivro();
 
                 long diasAtraso = calcularDiasAtraso(emprestimo);
-                BigDecimal multa = diasAtraso > 0
-                        ? MULTA_DIARIA.multiply(BigDecimal.valueOf(diasAtraso)).setScale(2, RoundingMode.HALF_UP)
-                        : BigDecimal.ZERO;
+                BigDecimal valorMulta = MULTA_DIARIA.multiply(BigDecimal.valueOf(diasAtraso));
 
                 resumos.add(new ResumoEmprestimoUsuario(
                         titulo,
@@ -105,7 +103,7 @@ public class PortalUsuarioService {
                         emprestimo.getDataDevolucao(),
                         emprestimo.getStatus(),
                         diasAtraso,
-                        multa
+                        valorMulta
                 ));
             }
             return resumos;
