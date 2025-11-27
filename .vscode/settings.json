@@ -1,0 +1,7 @@
+{
+    "git.ignoreLimitWarning": true,
+    "commentTranslate.hover.enabled": true,
+    "cSpell.words": [
+        "mysqldump"
+    ]
+}
